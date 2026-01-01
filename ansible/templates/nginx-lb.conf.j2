@@ -1,0 +1,17 @@
+
+upstream coffee_backend {
+{% for host in groups['app_servers'] %}
+    server {{ host }}:3000;
+{% endfor %}
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://coffee_backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}

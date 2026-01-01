@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sign Up</title>
+</head>
+<body>
+
+  <a id="orderHistoryLink" href="order.html"
+   style="display:none; font-weight:bold;">
+   View Order History
+</a>
+  <h2>Create User Profile</h2>
+
+  <form id="signupForm">
+    <label>First Name</label><br>
+    <input id="firstName" required><br><br>
+
+    <label>Last Name</label><br>
+    <input id="lastName" required><br><br>
+
+    <label>Email</label><br>
+    <input id="email" type="email" required><br><br>
+
+    <label>Enter Password</label><br>
+    <input id="password" type="password" required><br><br>
+
+    <label>Confirm Password</label><br>
+    <input id="confirm" type="password" required><br><br>
+
+    <button type="submit">Create Account</button>
+  </form>
+
+  <!-- include the tiny API -->
+  <script src="auth.js"></script>
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName  = document.getElementById("lastName").value.trim();
+      const email     = document.getElementById("email").value.trim();
+      const pass      = document.getElementById("password").value;
+      const conf      = document.getElementById("confirm").value;
+
+      if (pass !== conf) return alert("Passwords do not match.");
+
+      const res = Auth.signup({ firstName, lastName, email, password: pass });
+      if (res.ok) {
+        // move to login page
+        window.location.href = "login.html";
+      } else {
+        alert(res.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Order</title>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <a href="#menu">Menu</a> |
+        <a href="#contact">Contact Us</a>
+        <a id="orderHistoryLink" href="order.html" 
+   style="display:none; font-weight:bold; margin-left:8px;">
+    View Order History
+</a>
+
+<!-- Feature Flag: Beta Menu Banner -->
+<div id="betaBanner" 
+     style="display:none; background:#fff4b8; border:1px solid #e2c400;
+            padding:10px; margin-top:10px;">
+  🚀 <strong>Beta Menu UI Enabled</strong> — This is the experimental UI!
+</div>
+      </nav>
+
+      <p id="message">Welcome to the Coffee Shop!</p>
+
+<details>
+  <summary>About Our Beans</summary>
+  <p>We source fair-trade Arabica beans from Colombia and Ethiopia.</p>
+</details>
+    <h1>Available Coffees</h1>
+    <ul id="coffeeList"></ul>
+   
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

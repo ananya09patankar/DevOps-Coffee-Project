@@ -1,0 +1,30 @@
+title = "Custom Gitleaks Config"
+
+# ---------------------------
+# Allowlist rule (your UI fields)
+# ---------------------------
+[[rules]]
+id = "ui-password-fields"
+description = "Allow HTML/JS UI password fields to avoid false positives"
+regex = '''(loginPassword|password"|KEY_USER|safeUser)'''
+allow = true
+
+# ---------------------------
+# High entropy detection (default rule)
+# ---------------------------
+[[rules]]
+id = "generic-high-entropy"
+description = "Detect generic high-entropy secrets (API keys, tokens)"
+regex = '''(?i)[A-F0-9]{32,}'''
+secretGroup = 0
+keywords = ["key", "token", "secret"]
+
+# ---------------------------
+# Optional: allowlist common safe file paths
+# ---------------------------
+[allowlist]
+description = "Files that should be ignored"
+paths = [
+  "README.md",
+  "LICENSE",
+]

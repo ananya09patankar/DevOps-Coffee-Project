@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="DevOps Coffee Pipeline" id="devops-coffee-pipeline">
+    <mxGraphModel dx="1484" dy="768" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Developers -->
+        <mxCell id="devs" value="Developers&#10;- code changes&#10;- push / PR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- GitHub Repo -->
+        <mxCell id="repo" value="GitHub Repo&#10;A3-Coffee-DevOps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="300" y="120" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- CI Block -->
+        <mxCell id="ci" value="GitHub Actions (CI)&#10;on: push / pull_request" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="520" y="110" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Lint -->
+        <mxCell id="lint" value="Linting&#10;- ESLint&#10;- style &amp; basic checks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="780" y="40" width="200" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Tests -->
+        <mxCell id="tests" value="Automated Tests&#10;- Mocha/Chai&#10;- NODE_ENV=test" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="140" width="200" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Security -->
+        <mxCell id="security" value="Security Scans&#10;- npm audit / Snyk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="780" y="240" width="200" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Feature Flags Step -->
+        <mxCell id="flagsStep" value="Feature Flags Stage&#10;- update feature_flags.json&#10;- enableOrderHistory&#10;- enableBetaMenuUI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="520" y="260" width="260" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- Docker Build -->
+        <mxCell id="dockerBuild" value="Docker Build (CI)&#10;- Backend: Node.js&#10;- Frontend: NGINX static" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#4a86e8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="410" width="260" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- CD Trigger -->
+        <mxCell id="cdTrigger" value="CD Trigger&#10;- push to integration / main&#10;- deployment workflow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="410" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- CD GitHub Actions -->
+        <mxCell id="cd" value="GitHub Actions (CD)&#10;- uses self-hosted runner&#10;- creates inventory&#10;- calls Ansible" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="80" y="410" width="200" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- SSH/Inventory -->
+        <mxCell id="sshInv" value="SSH + Inventory&#10;- SSH_PRIVATE_KEY&#10;- hosts.ini / hosts.yaml" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="80" y="540" width="200" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Ansible Runtime Setup -->
+        <mxCell id="ansibleRuntime" value="Ansible: 1-setup-runtime.yml&#10;- OS updates&#10;- Docker install&#10;- Node runtime" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="320" y="540" width="240" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Ansible Deploy -->
+        <mxCell id="ansibleDeploy" value="Ansible: 2-deploy-coffee.yml&#10;- build/run containers&#10;- copy feature_flags.json&#10;- restart services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="600" y="540" width="260" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- Ansible Security -->
+        <mxCell id="ansibleSecurity" value="Ansible: update-security.yml&#10;- apt upgrade&#10;- UFW firewall rules&#10;- Fail2ban (optional)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="900" y="540" width="260" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- Runtime VM -->
+        <mxCell id="runtime" value="VM Runtime&#10;- Backend: Node.js Express&#10;- Frontend: NGINX&#10;- SQLite orders DB&#10;- Feature flags hot-reload&#10;- /health endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cfe2f3;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="520" y="690" width="300" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Health Check -->
+        <mxCell id="health" value="/health&#10;- status, version, uptime&#10;- used by CI/monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2efda;strokeColor=#6aa84f;" vertex="1" parent="1">
+          <mxGeometry x="860" y="700" width="200" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" edge="1" parent="1" source="devs" target="repo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="repo" target="ci">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e3" edge="1" parent="1" source="ci" target="lint">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="780" y="70" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="ci" target="tests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ci" target="security">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e6" edge="1" parent="1" source="tests" target="flagsStep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="flagsStep" target="dockerBuild">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e8" edge="1" parent="1" source="dockerBuild" target="cdTrigger">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="cdTrigger" target="cd">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="cd" target="sshInv">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e11" edge="1" parent="1" source="sshInv" target="ansibleRuntime">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="ansibleRuntime" target="ansibleDeploy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="ansibleDeploy" target="ansibleSecurity">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="ansibleDeploy" target="runtime">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="runtime" target="health">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,44 @@
+{
+  "name": "coffee-delivery-service",
+  "version": "1.0.0",
+  "description": "A simple coffee delivery service API",
+  "type": "module",
+  "main": "app.js",
+  "overrides": {
+    "cross-spawn": "^7.0.5",
+    "glob": "^10.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "NODE_ENV=test mocha",
+    "test:integration": "mocha --exit ./test/integration.test.js",
+    "test:all": "npm test && npm run test:integration",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --ext .js --fix"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "express": "^4.21.2",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7"
+  },
+  "keywords": [
+    "coffee",
+    "delivery",
+    "service",
+    "api"
+  ],
+  "author": "Your Name",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git@github.ncsu.edu:CSC-519/project.git"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "chai": "^4.5.0",
+    "eslint": "^9.39.1",
+    "mocha": "^10.8.2",
+    "supertest": "^6.3.3"
+  }
+}

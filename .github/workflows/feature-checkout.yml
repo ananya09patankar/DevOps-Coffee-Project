@@ -1,0 +1,56 @@
+name: Node.js CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Find the directory that has package.json (root or one level deep)
+      - name: Detect Node project directory
+        id: detect
+        run: |
+          set -e
+          if [ -f "$GITHUB_WORKSPACE/package.json" ]; then
+            USE="$GITHUB_WORKSPACE"
+          else
+            USE=$(find "$GITHUB_WORKSPACE" -maxdepth 2 -type f -name package.json -printf '%h\n' | head -n1 || true)
+          fi
+          if [ -z "$USE" ]; then
+            echo "::error::No package.json found under $GITHUB_WORKSPACE"
+            exit 1
+          fi
+          echo "pkgdir=$USE" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies (prefer ci, fallback to install)
+        working-directory: ${{ steps.detect.outputs.pkgdir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -f package-lock.json ]; then
+            echo "Attempting npm ci..."
+            if npm ci --no-audit --no-fund; then
+              echo "npm ci succeeded."
+            else
+              echo "::warning::npm ci failed (lockfile mismatch). Falling back to npm install to update lockfile for this run."
+              npm install --no-audit --no-fund
+            fi
+          else
+            echo "::warning::No package-lock.json found. Using npm install."
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Run tests
+        working-directory: ${{ steps.detect.outputs.pkgdir }}
+        run: npm test

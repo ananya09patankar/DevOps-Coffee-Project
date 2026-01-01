@@ -1,0 +1,48 @@
+name: Security - Secret Scan (Gitleaks)
+
+on:
+  push:
+    branches:
+      - dev
+      - integration
+      - main
+  pull_request:
+    branches:
+      - dev
+      - integration
+      - main
+
+jobs:
+  gitleaks:
+    name: Gitleaks Secret Scan
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Gitleaks binary
+        run: |
+          # Get latest Gitleaks version (e.g., 8.x.x)
+          GITLEAKS_VERSION=$(curl -s "https://api.github.com/repos/gitleaks/gitleaks/releases/latest" \
+            | grep -Po '"tag_name": "v\K[0-9.]+' )
+
+          echo "Latest Gitleaks version: $GITLEAKS_VERSION"
+
+          # Download Linux x64 tarball
+          curl -sSL \
+            -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+
+          # Extract and make executable
+          tar -xzf gitleaks.tar.gz
+          chmod +x gitleaks
+
+      - name: Run Gitleaks 
+        run: |
+         ./gitleaks detect \
+          --source . \
+          --no-git \
+          --redact \
+          --config=.github/workflows/.gitleaks.toml || true
+

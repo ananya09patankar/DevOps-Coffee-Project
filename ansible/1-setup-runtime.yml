@@ -1,0 +1,60 @@
+---
+- name: Setup runtime environment for Coffee App (VCL Ubuntu 22.04)
+  hosts: [myserver]
+  become: yes
+
+  vars:
+    app_dir: /opt/coffee-app
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 0
+
+    - name: Install required system packages
+      apt:
+        name:
+          - git
+          - curl
+          - docker.io
+          - python3-pip
+          - nginx
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Install Docker Compose using pip3
+      pip:
+        name: docker-compose
+        executable: pip3
+
+    - name: Create application directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        mode: "0755"
+
+    - name: Copy docker-compose.yml into runtime directory
+      copy:
+        src: ../docker-compose.yml
+        dest: "{{ app_dir }}/docker-compose.yml"
+        owner: "{{ ansible_user }}"
+        mode: "0644"
+
+    - name: Add deployment note
+      copy:
+        dest: "{{ app_dir }}/DEPLOYED_BY_ANSIBLE.txt"
+        content: |
+          Coffee App runtime environment deployed by Ansible.
+          Docker installed via apt.
+          Docker Compose installed via pip3 because docker-compose-plugin is not available on VCL.
+          Deployment time: {{ ansible_date_time.iso8601 }}
+        owner: "{{ ansible_user }}"
+        mode: "0644"

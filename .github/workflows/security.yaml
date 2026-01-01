@@ -1,0 +1,36 @@
+name: Snyk Security Scan
+
+on:
+  push:
+    branches:
+      - dev
+      - integration
+      - main
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  snyk-scan:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Snyk CLI
+        run: npm install -g snyk
+
+      - name: Authenticate Snyk
+        run: snyk auth ${{ secrets.SNYK_TOKEN }}
+
+      # Dependency scan for backend folder
+      - name: Snyk Test (backend)
+        working-directory: coffeeProject
+        run: snyk test --severity-threshold=high

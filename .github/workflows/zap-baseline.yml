@@ -1,0 +1,79 @@
+name: OWASP ZAP Baseline Scan
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - integration
+      - feature-*
+  pull_request:
+    branches:
+      - dev
+      - main
+      - integration
+      - feature-*
+  workflow_dispatch: {}   # allow manual runs
+
+jobs:
+  zap-baseline:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check if app is already running on port 8000
+        id: check_app
+        run: |
+          if curl -sSf http://localhost:8000/ > /dev/null; then
+            echo "App is already running"
+            echo "running=true" >> $GITHUB_OUTPUT
+          else
+            echo "App is not running"
+            echo "running=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build and start app with Docker Compose (if not running)
+        if: ${{ steps.check_app.outputs.running == 'false' }}
+        run: |
+          docker compose up -d --build
+
+      - name: Wait for app to be ready (if we started it)
+        if: ${{ steps.check_app.outputs.running == 'false' }}
+        run: |
+          for i in {1..30}; do
+            if curl -sSf http://localhost:8000/ > /dev/null; then
+              echo "App is up!"
+              exit 0
+            fi
+            echo "Waiting for app on http://localhost:8000 ..."
+            sleep 5
+          done
+          echo "App did not start in time"
+          exit 1
+
+      - name: Run OWASP ZAP Baseline against app
+        id: zap
+        uses: zaproxy/action-baseline@v0.12.0
+        continue-on-error: true          # don't kill the workflow if ZAP is grumpy
+        with:
+          target: "http://localhost:8000"
+          fail_action: false             # don't fail job on alerts, just report
+          cmd_options: "-a -m 5"
+
+      - name: Upload ZAP report as artifact
+        if: always()
+        uses: actions/upload-artifact@v3 
+        with:
+          name: zap-baseline-report
+          path: |
+            report_html.html
+            report_md.md
+            report_json.json
+          if-no-files-found: ignore
+
+      - name: Stop app containers (if we started them)
+        if: ${{ always() && steps.check_app.outputs.running == 'false' }}
+        run: |
+          docker compose down

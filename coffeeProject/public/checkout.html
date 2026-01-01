@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Order - Checkout</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        body.beta-ui {
+    background-color: #fff8d6;
+  }
+  body.beta-ui .coffee-item {
+    border-color: gold;
+  }
+        .coffee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .coffee-info {
+            flex: 1;
+        }
+        .coffee-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+        }
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #cart {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        #cart h2 {
+            margin-top: 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        #checkout-btn {
+            margin-top: 15px;
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: #2196F3;
+        }
+        #checkout-btn:hover {
+            background-color: #0b7dda;
+        }
+        #checkout-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>☕ Coffee Order System</h1>
+    <a id="orderHistoryLink" href="order.html" 
+   style="display:none; font-weight:bold; margin-bottom:10px; display:block;">
+  View Order History
+</a>
+    <div id="message"></div>
+
+    <h2>Available Coffees</h2>
+    <ul id="coffeeList" style="list-style: none; padding: 0;"></ul>
+
+    <div id="cart" style="display: none;">
+        <h2>🛒 Shopping Cart</h2>
+        <div id="cartItems"></div>
+        <div style="margin-top: 15px; font-size: 18px; font-weight: bold;">
+            Total: $<span id="cartTotal">0.00</span>
+        </div>
+        <button id="checkout-btn" onclick="checkout()">Checkout</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="script.js"></script>

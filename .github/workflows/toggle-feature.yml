@@ -1,0 +1,70 @@
+name: CI + Feature Flag Toggle
+
+on:
+  push:
+    branches: [ main, dev, integration ]
+  pull_request:
+    branches: [ main, dev, integration ]
+
+jobs:
+  toggle-flags:
+    name: Validate & Apply Feature Flags
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      # OPTIONAL:
+      # If you want to toggle flags automatically based on branch,
+      # edit the jq lines below.
+      - name: Auto-toggle flags based on branch
+        run: |
+          echo "Auto toggling feature flags for branch: ${{ github.ref_name }}"
+          
+          # Load current flags
+          cp coffeeProject/config/feature_flags.json feature_flags.json
+
+          # Example: enableOrderHistory ON for dev, OFF for main
+          if [[ "${{ github.ref_name }}" == "integration" ]]; then
+            jq '.enableOrderHistory = true' feature_flags.json > tmp.json && mv tmp.json feature_flags.json
+            jq '.enableBetaMenuUI = true' feature_flags.json > tmp.json && mv tmp.json feature_flags.json
+          else
+            jq '.enableOrderHistory = false' feature_flags.json > tmp.json && mv tmp.json feature_flags.json
+            jq '.enableBetaMenuUI = false' feature_flags.json > tmp.json && mv tmp.json feature_flags.json
+          fi
+
+          mv feature_flags.json coffeeProject/config/feature_flags.json
+
+      - name: Commit updated flags (if changed)
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add coffeeProject/config/feature_flags.json
+          git diff --cached --quiet || git commit -m "Auto-toggle feature flags for branch ${{ github.ref_name }}" || echo "No changes"
+          git push || echo "No push needed"
+
+  test:
+    name: Run Tests With Safe Flags
+    runs-on: self-hosted
+    needs: toggle-flags
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: coffeeProject/package-lock.json
+
+      - name: Install deps
+        working-directory: coffeeProject
+        run: npm ci
+
+      - name: Run tests with NODE_ENV=test
+        working-directory: coffeeProject
+        run: NODE_ENV=test npm test
+

@@ -1,0 +1,30 @@
+name: Dockerfile Security Lint
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - integration
+      - feature-**
+    paths:
+      - "coffeeProject/Dockerfile"
+  pull_request:
+    branches:
+      - dev
+      - main
+      - integration
+    paths:
+      - "coffeeProject/Dockerfile"
+
+jobs:
+  hadolint:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Dockerfile with Hadolint
+        run: |
+          docker run --rm -i hadolint/hadolint < coffeeProject/Dockerfile

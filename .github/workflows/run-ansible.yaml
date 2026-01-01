@@ -1,0 +1,83 @@
+name: Run All Ansible Playbooks
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - integration
+      -  hotfix-linting-1
+  pull_request:
+    branches:
+      - main
+      - dev
+      - integration
+      -  hotfix-linting-1
+
+jobs:
+  run-ansible:
+    name: Execute Ansible Playbooks
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure Ansible is installed
+        run: |
+          if ! command -v ansible >/dev/null 2>&1; then
+            echo "Ansible not found, installing..."
+            sudo apt update
+            sudo apt install -y ansible
+          else
+            echo "Ansible already installed, skipping apt install."
+          fi
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_rsa1
+          chmod 600 ~/.ssh/id_rsa1
+          printf "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+
+      - name: Create inventory file
+        run: |
+          mkdir -p ansible
+          {
+            echo "[myserver]"
+            echo "${{ secrets.VM_HOST }} ansible_user=${{ secrets.VM_USER }} ansible_python_interpreter=/usr/bin/python3 ansible_ssh_private_key_file=~/.ssh/id_rsa1"
+            echo ""
+            echo "[lb]"
+            echo "${{ secrets.VM_HOST }} ansible_user=${{ secrets.VM_USER }} ansible_python_interpreter=/usr/bin/python3 ansible_ssh_private_key_file=~/.ssh/id_rsa1"
+          } > ansible/hosts.ini
+
+      - name: List Ansible playbooks
+        run: |
+          echo "Found these playbooks:"
+          ls -1 ansible/*.yml || true
+
+      - name: Run all Ansible playbooks in ansible/
+        run: |
+          set -e
+          for playbook in ansible/*.yml; do
+            if [ -f "$playbook" ]; then
+              echo "==============================================="
+              echo " Running playbook: $playbook"
+              echo "==============================================="
+              ansible-playbook -i ansible/hosts.ini "$playbook"
+            fi
+          done
+
+  smoke-tests:
+    name: Smoke Test Deployed App
+    runs-on: self-hosted
+    needs: [run-ansible]
+
+    steps:
+      - name: Smoke test backend coffees endpoint
+        run: |
+          curl -f http://localhost:3000/coffees || exit 1
+
+      - name: Smoke test frontend (nginx on 8080)
+        run: |
+          curl -f http://localhost:8080 || exit 1

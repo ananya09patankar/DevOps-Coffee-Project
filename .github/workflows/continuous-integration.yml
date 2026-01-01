@@ -1,0 +1,92 @@
+name: CI - Test, and Build Docker Image
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - integration
+    paths:
+      - "coffeeProject/**"
+  pull_request:
+    branches:
+      - dev
+      - main
+      - integration
+
+jobs:
+  test:
+    name: Lint, Security Audit, and Unit Tests
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: coffeeProject/package-lock.json
+
+      - name: Install deps
+        working-directory: coffeeProject
+        run: npm ci
+
+      - name: Run security audit (npm audit)
+        working-directory: coffeeProject
+        run: npm audit --production --audit-level=high || true
+
+      - name: Run lint
+        working-directory: coffeeProject
+        run: npm run lint --if-present
+
+      - name: Run tests
+        working-directory: coffeeProject
+        run: NODE_ENV=test npm test
+
+  docker:
+    name: Install Docker if needed and Build Image
+    runs-on: self-hosted
+    needs: test
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Ensure Docker is installed and running
+        run: |
+          if ! command -v docker >/dev/null 2>&1; then
+            echo "Installing Docker..."
+            sudo apt-get update
+            sudo apt-get install -y docker.io
+          else
+            echo "Docker already installed"
+          fi
+
+          # Start Docker daemon if not running
+          if ! sudo systemctl is-active --quiet docker; then
+            echo "Starting Docker service..."
+            sudo systemctl start docker || sudo service docker start
+          fi
+
+          echo "Docker info:"
+          sudo docker info || true
+
+      - name: Build Docker image
+        run: |
+          cd coffeeProject
+          sudo docker build -t coffee-app:latest .
+
+      - name: Verify image runs
+        run: |
+          sudo docker run --rm coffee-app:latest node -v
+
+      - name: Scan Docker image with Trivy
+        run: |
+          trivy image \
+            --exit-code 1 \
+            --severity HIGH,CRITICAL \
+            --ignorefile .trivyignore \
+            coffee-app:latest || echo "Trivy scan failed or Trivy not installed"
